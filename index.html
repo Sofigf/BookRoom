@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Room Booking</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background-color: #f9f9f9;
+    }
+    h2 {
+      color: #0b3d91;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 12px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background-color: #0b3d91;
+      color: white;
+      padding: 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 15px;
+      width: 100%;
+    }
+    button:hover {
+      background-color: #0d57be;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 30px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 6px;
+      text-align: left;
+    }
+    th {
+      background-color: #0b3d91;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Room Booking Form</h2>
+
+  <form id="bookingForm">
+    <label>Date</label>
+    <input type="date" name="date" required>
+
+    <label>Time Slot</label>
+    <select name="slot">
+      <option>08:00–10:00</option>
+      <option>10:00–12:00</option>
+      <option>13:00–15:00</option>
+      <option>15:00–17:00</option>
+    </select>
+
+    <label>Room</label>
+    <select name="room">
+      <option>Room 1</option>
+      <option>Room 2</option>
+      <option>Room 3</option>
+    </select>
+
+    <label>Booked By</label>
+    <input type="text" name="bookedBy" required>
+
+    <label>Email</label>
+    <input type="email" name="email" required>
+
+    <label>Department</label>
+    <input type="text" name="department">
+
+    <label>Purpose</label>
+    <textarea name="purpose"></textarea>
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <h2>Booking List</h2>
+  <div id="bookingList">Loading...</div>
+
+  <script>
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbxhImvzwPfn2nYNee5ekjJgrESOQIVcvMFWucp5aXE5h-C9pHUi_H0HpcLvjJ1xylLx/exec'; // ← GANTI!
+
+    // Handle submit form
+    document.getElementById('bookingForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const form = e.target;
+      const formData = {
+        date: form.date.value,
+        slot: form.slot.value,
+        room: form.room.value,
+        bookedBy: form.bookedBy.value,
+        email: form.email.value,
+        department: form.department.value,
+        purpose: form.purpose.value
+      };
+
+      fetch(scriptURL, {
+        method: 'POST',
+        body: JSON.stringify(formData),
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      })
+      .then(res => {
+        if (res.ok) {
+          alert('Booking submitted!');
+          form.reset();
+          loadBookings();
+        } else {
+          return res.text().then(text => { throw new Error(text); });
+        }
+      })
+      .catch(err => {
+        alert('Error: ' + err.message);
+        console.error(err);
+      });
+    });
+
+    // Load booking list
+    function loadBookings() {
+      fetch(scriptURL)
+        .then(res => res.json())
+        .then(data => {
+          if (!data.length) {
+            document.getElementById("bookingList").innerHTML = "<p>No bookings yet.</p>";
+            return;
+          }
+
+          let html = "<table><tr><th>Date</th><th>Time Slot</th><th>Room</th><th>Booked By</th><th>Department</th><th>Purpose</th><th>Status</th></tr>";
+          data.forEach(row => {
+            const date = new Date(row.date).toLocaleDateString();
+            html += `<tr>
+              <td>${date}</td>
+              <td>${row.timeSlot}</td>
+              <td>${row.room}</td>
+              <td>${row.bookedBy}</td>
+              <td>${row.department}</td>
+              <td>${row.purpose}</td>
+              <td>${row.status}</td>
+            </tr>`;
+          });
+          html += "</table>";
+          document.getElementById("bookingList").innerHTML = html;
+        })
+        .catch(err => {
+          document.getElementById("bookingList").innerHTML = "<p>Error loading bookings.</p>";
+          console.error(err);
+        });
+    }
+
+    // Load on page
+    loadBookings();
+  </script>
+
+</body>
+</html>
